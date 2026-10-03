@@ -79,11 +79,11 @@ public class Parser {
     }
 
     private Statement jumpStatement() {
-        if(this.matches(JUMP_TYPE_OUT)) {
+        if (this.matches(JUMP_TYPE_OUT)) {
             this.expect(SEMICOLON, "Missing ';'!");
             return new Statement.JumpStatement(true);
         }
-        if(this.matches(JUMP_TYPE_NEXT)) {
+        if (this.matches(JUMP_TYPE_NEXT)) {
             this.expect(SEMICOLON, "Missing ';'!");
             return new Statement.JumpStatement();
         }
@@ -100,19 +100,18 @@ public class Parser {
 
         final Statement loopInitialBody = this.statement();
         Statement backwardBody = null;
+        Expression backwardStepExp = null;
         if (this.matches(BACKWARD)) {
-            final Expression backwardStepExp = this.checkTokenIsNot(LEFT_BRACE) ? this.expression() : null;
-            final Statement backwardInitialBody = this.statement();
-            backwardBody = backwardStepExp == null ? backwardInitialBody
-                    : Statement.BlockStatement.of(backwardInitialBody,
-                            new Statement.ExpressionStatement(backwardStepExp));
+            backwardStepExp = this.checkTokenIsNot(LEFT_BRACE) ? this.expression() : null;
+            backwardBody = this.statement();
         }
 
         final Statement.LoopStatement loop = new Statement.LoopStatement(
             conditionExp, 
-            loopStepExp == null ? loopInitialBody
-                : Statement.BlockStatement.of(loopInitialBody, new Statement.ExpressionStatement(loopStepExp)), 
-            backwardBody
+            loopInitialBody,
+            backwardBody,
+            loopStepExp != null ? new Statement.ExpressionStatement(loopStepExp) : null,
+            backwardStepExp != null ? new Statement.ExpressionStatement(backwardStepExp) : null
         );
         return initializer == null ? loop : Statement.BlockStatement.of(initializer, loop);
     }
@@ -156,7 +155,7 @@ public class Parser {
         if (this.matches(FOR)) {
             return this.forStatement();
         }
-        if(this.matches(JUMP)) {
+        if (this.matches(JUMP)) {
             return this.jumpStatement();
         }
         if (this.matches(LEFT_BRACE)) {

@@ -28,6 +28,11 @@ public class Interpretter implements Expression.Visitor<Object>, Statement.Visit
         return true;
     }
 
+    public boolean execute(Statement stmt, boolean _setToIgnoreJumpCheck) {
+        stmt.accept(this);
+        return true;
+    }
+
     public void interpret(List<Statement> statements) {
         try {
             for (Statement stmt : statements) {
@@ -467,12 +472,14 @@ public class Interpretter implements Expression.Visitor<Object>, Statement.Visit
             while (lastConditionEvaluation) {
                 this.execute(loop.body);
                 lastConditionEvaluation = !this.hasBlockJumpedOut()
+                        && (loop.identifiedStep == null || this.execute(loop.identifiedStep, true))
                         && (loop.condition == null || this.toBoolean(loop.condition));
             }
         } else if (loop.backwardBody != null) {
             while (!lastConditionEvaluation) {
                 this.execute(loop.backwardBody);
                 lastConditionEvaluation = !this.hasBlockJumpedOut()
+                        && (loop.indetifiedBackwardStep == null || this.execute(loop.indetifiedBackwardStep, true))
                         && (loop.condition == null || this.toBoolean(loop.condition));
             }
         }

@@ -101,18 +101,30 @@ public abstract class Statement {
 
 	public static class LoopStatement extends Statement {
 		final Expression condition;
-		final Statement body, backwardBody;
+		final Statement body, backwardBody, identifiedStep, indetifiedBackwardStep;
 
 		public LoopStatement(Expression condition, Statement body) {
 			this.condition = condition;
 			this.body = body;
 			this.backwardBody = null;
+			this.identifiedStep = null;
+			this.indetifiedBackwardStep = null;
 		}
 
 		public LoopStatement(Expression condition, Statement body, Statement backwardBody) {
 			this.condition = condition;
 			this.body = body;
 			this.backwardBody = backwardBody;
+			this.identifiedStep = null;
+			this.indetifiedBackwardStep = null;
+		}
+
+		public LoopStatement(Expression condition, Statement body, Statement backwardBody, Statement identifiedStep, Statement identifiedBackwardStep) {
+			this.condition = condition;
+			this.body = body;
+			this.backwardBody = backwardBody;
+			this.identifiedStep = identifiedStep;
+			this.indetifiedBackwardStep = identifiedBackwardStep;
 		}
 
 		@Override
