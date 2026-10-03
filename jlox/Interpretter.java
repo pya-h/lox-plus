@@ -476,12 +476,13 @@ public class Interpretter implements Expression.Visitor<Object>, Statement.Visit
                         && (loop.condition == null || this.toBoolean(loop.condition));
             }
         } else if (loop.backwardBody != null) {
-            while (!lastConditionEvaluation) {
+            do {
                 this.execute(loop.backwardBody);
                 lastConditionEvaluation = !this.hasBlockJumpedOut()
                         && (loop.indetifiedBackwardStep == null || this.execute(loop.indetifiedBackwardStep, true))
-                        && (loop.condition == null || this.toBoolean(loop.condition));
-            }
+                        && !this.toBoolean(loop.condition); // loop condition can not be null, because the backward only
+                                                           // happens when loop condition is false!
+            } while (lastConditionEvaluation);
         }
 
         // FIX: The for loop jump next (continue) causes infinite loop; It has something
