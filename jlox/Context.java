@@ -20,6 +20,10 @@ public class Context {
         this.identifiers.put(identifier.lexeme, value);
     }
 
+    public void define(String name, Object value) {
+        this.identifiers.put(name, value);
+    }
+
     public void assign(Token identifier, Object value) {
         if (!this.knows(identifier)) {
             Context parentWhoKnows = this.findWhoKnows(identifier.lexeme);

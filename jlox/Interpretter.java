@@ -8,7 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Interpretter implements Expression.Visitor<Object>, Statement.Visitor<Void> {
-    private Context currentScopeContext = new Context();
+    private Context globalContext = new Context();
+    private Context currentScopeContext = globalContext;
     private boolean inREPLMode = false;
     private ArrayList<Statement.JumpStatement> jumps = new ArrayList<>(); // TODO: Im not sure if this is necessary?
 
