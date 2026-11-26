@@ -137,9 +137,10 @@ public abstract class Expression {
 
         final Token operator;
         final Expression right;
-
+        
         public Unary(Token operator, Expression right) {
             this.operator = operator;
+            
             this.right = right;
         }
 
@@ -162,5 +163,15 @@ public abstract class Expression {
 		}
 	}
 
+    public static class FunctionCall extends Expression {
+        final Token name;
+        final Expression[] arguments;
+
+        public FunctionCall(Token name, Expression[] arguments) {
+            this.name = name;
+            this.arguments = arguments;
+        }
+
+    }
     abstract <T> T accept(Visitor<T> visitor);
 }

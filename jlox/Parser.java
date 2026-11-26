@@ -2,10 +2,10 @@ package jlox;
 
 import jlox.common.TokenType;
 import static jlox.common.TokenType.*;
-
 import jlox.common.Token;
+import jlox.common.Constants;
 import jlox.exceptions.*;
-
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -107,12 +107,11 @@ public class Parser {
         }
 
         final Statement.LoopStatement loop = new Statement.LoopStatement(
-            conditionExp, 
-            loopInitialBody,
-            backwardBody,
-            loopStepExp != null ? new Statement.ExpressionStatement(loopStepExp) : null,
-            backwardStepExp != null ? new Statement.ExpressionStatement(backwardStepExp) : null
-        );
+                conditionExp,
+                loopInitialBody,
+                backwardBody,
+                loopStepExp != null ? new Statement.ExpressionStatement(loopStepExp) : null,
+                backwardStepExp != null ? new Statement.ExpressionStatement(backwardStepExp) : null);
         return initializer == null ? loop : Statement.BlockStatement.of(initializer, loop);
     }
 
@@ -288,7 +287,33 @@ public class Parser {
             Token operator = tokens.get(this.position - 1);
             return new Expression.Unary(operator, this.unary());
         }
-        return primary();
+        return this.function();
+    }
+
+    private Expression function() {
+        final Token functionOrPrimary = this.primary();
+
+        if (this.matches(LEFT_PAREN)) {
+            ArrayList<Expression> args = new ArrayList<>();
+            if (this.matches(RIGHT_PAREN)) {
+                return new Expression.FunctionCall(functionOrPrimary, args.toArray());
+            }
+            Token argumentPassingTheLimit = null;
+            do {
+                if (args.size() == Constants.MAX_PARAM_COUNT) {
+                    argumentPassingTheLimit = this.currentToken();
+                }
+                args.add(this.expression());
+            } while (this.matches(COMMA));
+            if (argumentPassingTheLimit != null) {
+                this.error(
+                        argumentPassingTheLimit,
+                        "Functions can not have more than " + Constants.MAX_PARAM_COUNT + " parameter!");
+            }
+            this.expect(RIGHT_PAREN, "Function call should end with a closing parentheses!");
+            return new Expression.FunctionCall(functionOrPrimary, args.toArray());
+        }
+        return functionOrPrimary;
     }
 
     private Token expect(TokenType expectedType, final String otherwiseError) {
