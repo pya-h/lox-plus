@@ -220,16 +220,16 @@ public class Parser {
         if (right instanceof Expression.Literal) {
             Expression.Literal literal = (Expression.Literal) right;
             switch (literal.type) {
-                case Expression.Literal.Types.BOOL: // DECIDE: Allow mathematical operators on BOOLs? [e.g. * for AND, +
+                case BOOL: // DECIDE: Allow mathematical operators on BOOLs? [e.g. * for AND, +
                     // for OR, etc..]
-                case Expression.Literal.Types.NONE:
+                case NONE:
                     if (operator.type != EQUAL_EQUAL && operator.type != BANG_EQUAL
                             && operator.type != AND && operator.type != OR
                             && operator.type != XOR && operator.type != NAND) {
                         throw this.error(operator, "Invalid operand for `" + operator.lexeme + "`!");
                     }
                     break;
-                case Expression.Literal.Types.STRING:
+                case STRING:
                     if (operator.type == FORTH_SLASH || operator.type == PERCENTAGE) {
                         throw this.error(
                                 operator,
@@ -291,12 +291,12 @@ public class Parser {
     }
 
     private Expression function() {
-        final Token functionOrPrimary = this.primary();
+        final Expression functionOrPrimary = this.primary();
 
         if (this.matches(LEFT_PAREN)) {
-            ArrayList<Expression> args = new ArrayList<>();
+            List<Expression> args = new ArrayList<>();
             if (this.matches(RIGHT_PAREN)) {
-                return new Expression.FunctionCall(functionOrPrimary, args.toArray());
+                return new Expression.FunctionCall(functionOrPrimary, args.toArray(Expression[]::new));
             }
             Token argumentPassingTheLimit = null;
             do {
@@ -311,7 +311,7 @@ public class Parser {
                         "Functions can not have more than " + Constants.MAX_PARAM_COUNT + " parameter!");
             }
             this.expect(RIGHT_PAREN, "Function call should end with a closing parentheses!");
-            return new Expression.FunctionCall(functionOrPrimary, args.toArray());
+            return new Expression.FunctionCall(functionOrPrimary, args.toArray(Expression[]::new));
         }
         return functionOrPrimary;
     }

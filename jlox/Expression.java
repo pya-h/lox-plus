@@ -23,7 +23,7 @@ public abstract class Expression {
 
     public static class Literal extends Expression {
 
-        final Object value;
+        public final Object value;
         final Literal.Types type;
 
         public static enum Types {
@@ -39,21 +39,21 @@ public abstract class Expression {
         }
 
         @Override
-        <T> T accept(Visitor<T> visitor) {
+        public <T> T accept(Visitor<T> visitor) {
             return visitor.visitLiteralExpression(this);
         }
     }
 
     public static class Grouping extends Expression {
 
-        final Expression inside;
+        public final Expression inside;
 
         public Grouping(Expression insideExpression) {
             this.inside = insideExpression;
         }
 
         @Override
-        <T> T accept(Visitor<T> visitor) {
+        public <T> T accept(Visitor<T> visitor) {
             return visitor.visitGroupingExpression(this);
         }
     }
@@ -68,15 +68,18 @@ public abstract class Expression {
         }
 
         @Override
-        <T> T accept(Visitor<T> visitor) {
+        public <T> T accept(Visitor<T> visitor) {
             return visitor.visitAssignmentExpression(this);
         }
     }
 
     public static class Ternary extends Expression {
 
-        final Expression left, middle, right;
-        final Token firstOperator, secondOperator;
+        public final Expression left;
+        public final Expression middle;
+        public final Expression right;
+        public final Token firstOperator;
+        public final Token secondOperator;
 
         public Ternary(
             Expression left,
@@ -93,16 +96,16 @@ public abstract class Expression {
         }
 
         @Override
-        <T> T accept(Visitor<T> visitor) {
+        public <T> T accept(Visitor<T> visitor) {
             return visitor.visitTernaryExpression(this);
         }
     }
 
     public static class Binary extends Expression {
 
-        final Expression left;
-        final Token operator;
-        final Expression right;
+        public final Expression left;
+        public final Token operator;
+        public final Expression right;
 
         public Binary(Expression left, Token operator, Expression right) {
             this.left = left;
@@ -111,7 +114,7 @@ public abstract class Expression {
         }
 
         @Override
-        <T> T accept(Visitor<T> visitor) {
+        public <T> T accept(Visitor<T> visitor) {
             return visitor.visitBinaryExpression(this);
         }
     }
@@ -128,15 +131,15 @@ public abstract class Expression {
         }
 
         @Override
-        <T> T accept(Visitor<T> visitor) {
+        public <T> T accept(Visitor<T> visitor) {
             return visitor.visitLogicalExpression(this);
         }
     }
 
     public static class Unary extends Expression {
 
-        final Token operator;
-        final Expression right;
+        public final Token operator;
+        public final Expression right;
         
         public Unary(Token operator, Expression right) {
             this.operator = operator;
@@ -145,7 +148,7 @@ public abstract class Expression {
         }
 
         @Override
-        <T> T accept(Visitor<T> visitor) {
+        public <T> T accept(Visitor<T> visitor) {
             return visitor.visitUnaryExpression(this);
         }
     }
@@ -157,21 +160,26 @@ public abstract class Expression {
 			this.name = name;
 		}
 
-		@Override<T>
+		@Override
+        public <T>
 		T accept(Visitor<T> visitor) {
 			return visitor.visitVariableExpression(this);
 		}
 	}
 
     public static class FunctionCall extends Expression {
-        final Token name;
+        final Expression callee;
         final Expression[] arguments;
 
-        public FunctionCall(Token name, Expression[] arguments) {
-            this.name = name;
+        public FunctionCall(Expression callee, Expression[] arguments) {
+            this.callee = callee;
             this.arguments = arguments;
         }
 
+        @Override
+        public <T> T accept(Visitor<T> visitor) {
+            return null;
+        }
     }
-    abstract <T> T accept(Visitor<T> visitor);
+    public abstract <T> T accept(Visitor<T> visitor);
 }

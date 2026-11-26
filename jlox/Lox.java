@@ -11,6 +11,7 @@ import java.util.List;
 import jlox.common.Token;
 import jlox.exceptions.*;
 import jlox.common.TokenType;
+import jlox.tools.AstPrinter;
 
 public class Lox {
 
@@ -103,7 +104,7 @@ public class Lox {
     }
 
     public static void showSyntaxTree(Expression expr) {
-        System.out.println(new tools.AstPrinter().print(expr));
+        System.out.println(new AstPrinter().print(expr));
     }
 
     public static void run(String code) {

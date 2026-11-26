@@ -2,3 +2,6 @@
 .vscode
 *.class
 backups/
+*.iml
+jlox/out
+*.idea

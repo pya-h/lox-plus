@@ -1,8 +1,10 @@
 package jlox.tools;
 
+import jlox.Expression;
+
 public class AstPrinter implements Expression.Visitor<String> {
 
-    String print(Expression expression) {
+    public String print(Expression expression) {
         return expression.accept(this);
     }
 
@@ -22,6 +24,11 @@ public class AstPrinter implements Expression.Visitor<String> {
     @Override
     public String visitBinaryExpression(Expression.Binary expr) {
         return wrapExpression(expr.operator.lexeme, expr.left, expr.right);
+    }
+
+    @Override
+    public String visitLogicalExpression(Expression.Logical Expression) {
+        return "";
     }
 
     @Override
@@ -49,5 +56,15 @@ public class AstPrinter implements Expression.Visitor<String> {
             builder.append(x.accept(this));
         }
         return builder.append(")").toString();
+    }
+
+    @Override
+    public String visitVariableExpression(Expression.Variable expression) {
+        return "";
+    }
+
+    @Override
+    public String visitAssignmentExpression(Expression.Assignment expression) {
+        return "";
     }
 }
