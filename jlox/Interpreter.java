@@ -15,7 +15,7 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
     private final ArrayList<Statement.JumpStatement> jumps = new ArrayList<>(); // TODO: Im not sure if this is necessary?
 
     public Interpreter() {
-        Functions.NativeFunctions.register(this.globalContext);
+        NativeFunctions.register(this.globalContext);
     }
     public void setREPLMode(boolean value) {
         this.inREPLMode = value;
