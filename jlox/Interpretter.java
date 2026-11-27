@@ -5,6 +5,7 @@ import jlox.exceptions.*;
 import static jlox.common.TokenType.*;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class Interpretter implements Expression.Visitor<Object>, Statement.Visitor<Void> {
@@ -60,7 +61,7 @@ public class Interpretter implements Expression.Visitor<Object>, Statement.Visit
         if (this.jumps.isEmpty()) {
             return false;
         }
-        return this.jumps.removeLast().isJumpOut;
+        return this.jumps.remove(this.jumps.size()-1).isJumpOut;
     }
 
     public void executeBlock(Statement.BlockStatement block, Context blockScopeCtx) {
@@ -424,6 +425,21 @@ public class Interpretter implements Expression.Visitor<Object>, Statement.Visit
         final Object rValue = this.evaluate(expression.rightHand);
         this.currentScopeContext.assign(expression.leftHand, rValue);
         return rValue;
+    }
+
+    @Override
+    public Object visitProcedureCallExpression(Expression.ProcedureCall expression) {
+        final Object callee = this.evaluate(expression.callee);
+        if(!(callee instanceof Procedure)) {
+            final Token ident = expression.callee.getIdentifier();
+            throw new RuntimeError(ident, (ident != null ? ident.lexeme : "nil") + " is not callable; Only functions and methods can be call!");
+        }
+        final Procedure proc = (Procedure) this.evaluate(expression.callee);
+        if(proc.argumentsCountMatch(expression.arguments.length)) {
+            final Token ident = expression.callee.getIdentifier();
+            throw new RuntimeError(ident, ident.lexeme + " requires " + proc.arity() + " arguments, but got " + expression.arguments.length);
+        }
+        return proc.call(this, Arrays.stream(expression.arguments).map(this::evaluate).toArray());
     }
 
     @Override

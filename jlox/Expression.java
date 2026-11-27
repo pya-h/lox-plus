@@ -19,6 +19,8 @@ public abstract class Expression {
         T visitVariableExpression(Variable expression);
 
         T visitAssignmentExpression(Assignment expression);
+
+        T visitProcedureCallExpression(ProcedureCall expression);
     }
 
     public static class Literal extends Expression {
@@ -42,6 +44,11 @@ public abstract class Expression {
         public <T> T accept(Visitor<T> visitor) {
             return visitor.visitLiteralExpression(this);
         }
+
+        @Override
+        public Token getIdentifier() {
+            return null;
+        }
     }
 
     public static class Grouping extends Expression {
@@ -55,6 +62,11 @@ public abstract class Expression {
         @Override
         public <T> T accept(Visitor<T> visitor) {
             return visitor.visitGroupingExpression(this);
+        }
+
+        @Override
+        public Token getIdentifier() {
+            inside.getIdentifier();
         }
     }
 
@@ -70,6 +82,11 @@ public abstract class Expression {
         @Override
         public <T> T accept(Visitor<T> visitor) {
             return visitor.visitAssignmentExpression(this);
+        }
+
+        @Override
+        public Token getIdentifier() {
+            return this.leftHand;
         }
     }
 
@@ -99,6 +116,11 @@ public abstract class Expression {
         public <T> T accept(Visitor<T> visitor) {
             return visitor.visitTernaryExpression(this);
         }
+
+        @Override
+        public Token getIdentifier() {
+            return this.firstOperator;
+        }
     }
 
     public static class Binary extends Expression {
@@ -117,6 +139,11 @@ public abstract class Expression {
         public <T> T accept(Visitor<T> visitor) {
             return visitor.visitBinaryExpression(this);
         }
+
+        @Override
+        public Token getIdentifier() {
+            return this.operator;
+        }
     }
 
     public static class Logical extends Expression {
@@ -133,6 +160,11 @@ public abstract class Expression {
         @Override
         public <T> T accept(Visitor<T> visitor) {
             return visitor.visitLogicalExpression(this);
+        }
+
+        @Override
+        public Token getIdentifier() {
+            return this.operator;
         }
     }
 
@@ -151,6 +183,11 @@ public abstract class Expression {
         public <T> T accept(Visitor<T> visitor) {
             return visitor.visitUnaryExpression(this);
         }
+
+        @Override
+        public Token getIdentifier() {
+            return this.operator;
+        }
     }
 
     public static class Variable extends Expression {
@@ -165,21 +202,32 @@ public abstract class Expression {
 		T accept(Visitor<T> visitor) {
 			return visitor.visitVariableExpression(this);
 		}
-	}
 
-    public static class FunctionCall extends Expression {
+        @Override
+        public Token getIdentifier() {
+            return this.name;
+        }
+    }
+
+    public static class ProcedureCall extends Expression {
         final Expression callee;
         final Expression[] arguments;
 
-        public FunctionCall(Expression callee, Expression[] arguments) {
+        public ProcedureCall(Token identifier, Expression callee, Expression[] arguments) {
             this.callee = callee;
             this.arguments = arguments;
         }
 
         @Override
         public <T> T accept(Visitor<T> visitor) {
-            return null;
+            return visitor.visitProcedureCallExpression(this);
+        }
+
+        @Override
+        public Token getIdentifier() {
+            return this.callee.getIdentifier();
         }
     }
     public abstract <T> T accept(Visitor<T> visitor);
+    public abstract Token getIdentifier();
 }

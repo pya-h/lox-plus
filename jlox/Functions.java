@@ -10,7 +10,7 @@ public class Functions {
                 }
 
                 @Override
-                public Object call(Interpretter interpretter, Expression[] arguments) {
+                public Object call(Interpretter interpretter, Object[] arguments) {
                     return (long) System.currentTimeMillis();
                 }
 
@@ -29,10 +29,11 @@ public class Functions {
                 }
 
                 @Override
-                public Object call(Interpretter interpretter, Expression[] arguments) {
-                    for(final Expression arg: arguments) {
-                        System.out.println(Interpretter.stringify(interpretter.evaluate(arg)));
+                public Object call(Interpretter interpretter, Object[] arguments) {
+                    for(final Object arg: arguments) {
+                        System.out.print(Interpretter.stringify(arg));
                     }
+                    System.out.println();
                     return null;
                 }
 
@@ -51,9 +52,8 @@ public class Functions {
                 }
 
                 @Override
-                public Object call(Interpretter interpretter, Expression[] arguments) {
-                    int status = (int)interpretter.evaluate(arguments[0]);
-                    System.exit(status);
+                public Object call(Interpretter interpretter, Object[] arguments) {
+                    System.exit((int)arguments[0]);
                     return null;
                 }
 

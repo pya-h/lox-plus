@@ -67,4 +67,9 @@ public class AstPrinter implements Expression.Visitor<String> {
     public String visitAssignmentExpression(Expression.Assignment expression) {
         return "";
     }
+
+    @Override
+    public String visitProcedureCallExpression(Expression.ProcedureCall expression) {
+        return "";
+    }
 }
