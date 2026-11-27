@@ -26,7 +26,6 @@ public class Scanner {
         keywords.put("fx", FX);
         keywords.put("if", IF);
         keywords.put("nil", NIL);
-        keywords.put("print", PRINT);
         keywords.put("return", RETURN);
         keywords.put("parent", PARENT);
         keywords.put("this", THIS);

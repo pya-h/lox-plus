@@ -3,7 +3,6 @@ package jlox;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.PrintStream;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -16,15 +15,13 @@ import jlox.tools.AstPrinter;
 public class Lox {
 
     private static Exception recentError = null;
-    private static final Interpretter interpretter = new Interpretter();
+    private static final Interpreter interpreter = new Interpreter();
 
     public static void panicAtRuntime(RuntimeError err) {
-        System.err.printf(
-                "X Program panicked!\n\t%s\n Operation: '%s' @ LINE#%d\n",
-                err.getMessage(),
-                err.operation.lexeme,
-                err.operation.line);
+        System.err.print("(!) Panic !!");
+        report(err.operation.line, err.getMessage(), err.operation.lexeme);
         recentError = err;
+        System.err.flush();
     }
 
     public static void main(String[] args) throws IOException {
@@ -41,14 +38,14 @@ public class Lox {
     }
 
     public static void runScript(String filename) throws IOException {
-        interpretter.setREPLMode(false);
+        interpreter.setREPLMode(false);
         final byte[] bytes = Files.readAllBytes(Paths.get(filename));
         run(new String(bytes, Charset.defaultCharset()));
     }
 
     public static void runPrompt() throws IOException {
         final BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        interpretter.setREPLMode(true);
+        interpreter.setREPLMode(true);
         while (true) {
             System.out.print("> ");
             goAheadAndRun(reader);
@@ -67,7 +64,7 @@ public class Lox {
     }
 
     public static void goAheadAndRun(BufferedReader reader) throws IOException {
-        final char[] openers = {'{', '[', '('}, closers = {'}', ']', ')'}; 
+        final char[] openers = {'{', '[', '('}, closers = {'}', ']', ')'};
         final Integer[] repeats = {0, 0, 0};
         final StringBuilder code = new StringBuilder();
         boolean allClosed = true;
@@ -75,7 +72,7 @@ public class Lox {
             allClosed = true;
 
             String line = reader.readLine().trim();
-            if (line == null || line.length() == 0) {
+            if (line.isEmpty()) {
                 final Integer mx = maximum(repeats);
                 if(mx == 0) 
                     return;
@@ -114,14 +111,14 @@ public class Lox {
 
         Parser parser = new Parser(tokens);
         List<Statement> statements = parser.parse();
-        if (recentError != null || statements.size() == 0) {
+        if (recentError != null || statements.isEmpty()) {
             return;
         }
-        interpretter.interpret(statements);
+        interpreter.interpret(statements);
     }
 
     private static void report(int line, String message, String where) {
-        System.err.printf("X [Line#%d] @ %s: %s\n", line, where, message);
+        System.err.printf(" [Line#%d] @ %s:\n\t%s\n", line, where, message);
     }
 
     private static void report(int line, String message) {

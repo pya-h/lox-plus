@@ -10,8 +10,6 @@ public abstract class Statement {
 
 		T visitExpressionStatement(ExpressionStatement statement);
 
-		T visitPrintStatement(PrintStatement statement);
-
 		T visitBlockStatement(BlockStatement block);
 
 		T visitIfStatement(IfStatement statement);
@@ -44,19 +42,6 @@ public abstract class Statement {
 		@Override
 		<T> T accept(Visitor<T> visitor) {
 			return visitor.visitExpressionStatement(this);
-		}
-	}
-
-	public static class PrintStatement extends Statement {
-		final Expression expression;
-
-		public PrintStatement(Expression expression) {
-			this.expression = expression;
-		}
-
-		@Override
-		<T> T accept(Visitor<T> visitor) {
-			return visitor.visitPrintStatement(this);
 		}
 	}
 
@@ -101,14 +86,14 @@ public abstract class Statement {
 
 	public static class LoopStatement extends Statement {
 		final Expression condition;
-		final Statement body, backwardBody, identifiedStep, indetifiedBackwardStep;
+		final Statement body, backwardBody, identifiedStep, identifiedBackwardStep;
 
 		public LoopStatement(Expression condition, Statement body) {
 			this.condition = condition;
 			this.body = body;
 			this.backwardBody = null;
 			this.identifiedStep = null;
-			this.indetifiedBackwardStep = null;
+			this.identifiedBackwardStep = null;
 		}
 
 		public LoopStatement(Expression condition, Statement body, Statement backwardBody) {
@@ -116,7 +101,7 @@ public abstract class Statement {
 			this.body = body;
 			this.backwardBody = backwardBody;
 			this.identifiedStep = null;
-			this.indetifiedBackwardStep = null;
+			this.identifiedBackwardStep = null;
 		}
 
 		public LoopStatement(Expression condition, Statement body, Statement backwardBody, Statement identifiedStep, Statement identifiedBackwardStep) {
@@ -124,7 +109,7 @@ public abstract class Statement {
 			this.body = body;
 			this.backwardBody = backwardBody;
 			this.identifiedStep = identifiedStep;
-			this.indetifiedBackwardStep = identifiedBackwardStep;
+			this.identifiedBackwardStep = identifiedBackwardStep;
 		}
 
 		@Override

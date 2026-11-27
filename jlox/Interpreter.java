@@ -8,12 +8,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class Interpretter implements Expression.Visitor<Object>, Statement.Visitor<Void> {
-    private Context globalContext = new Context();
+public class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void> {
+    private final Context globalContext = new Context();
     private Context currentScopeContext = globalContext;
     private boolean inREPLMode = false;
-    private ArrayList<Statement.JumpStatement> jumps = new ArrayList<>(); // TODO: Im not sure if this is necessary?
+    private final ArrayList<Statement.JumpStatement> jumps = new ArrayList<>(); // TODO: Im not sure if this is necessary?
 
+    public Interpreter() {
+        Functions.NativeFunctions.register(this.globalContext);
+    }
     public void setREPLMode(boolean value) {
         this.inREPLMode = value;
     }
@@ -120,12 +123,19 @@ public class Interpretter implements Expression.Visitor<Object>, Statement.Visit
             return numericObjectToString(value);
         }
         if (value instanceof String) {
-            return String.format("'%s'", (String) value);
+            return (String) value;
         }
         if (value instanceof Boolean) {
             return (boolean) value ? "T" : "F";
         }
         return value.toString();
+    }
+
+    public static String stringify(Object value, boolean useTypeIdentifiers) {
+        if(useTypeIdentifiers && value instanceof String) {
+            return String.format("'%s'", value);
+        }
+        return stringify(value);
     }
 
     public boolean areEqual(Expression first, Expression second) {
@@ -435,7 +445,7 @@ public class Interpretter implements Expression.Visitor<Object>, Statement.Visit
             throw new RuntimeError(ident, (ident != null ? ident.lexeme : "nil") + " is not callable; Only functions and methods can be call!");
         }
         final Procedure proc = (Procedure) this.evaluate(expression.callee);
-        if(proc.argumentsCountMatch(expression.arguments.length)) {
+        if(!proc.argumentsCountMatch(expression.arguments.length)) {
             final Token ident = expression.callee.getIdentifier();
             throw new RuntimeError(ident, ident.lexeme + " requires " + proc.arity() + " arguments, but got " + expression.arguments.length);
         }
@@ -446,15 +456,8 @@ public class Interpretter implements Expression.Visitor<Object>, Statement.Visit
     public Void visitExpressionStatement(Statement.ExpressionStatement stmt) {
         final Object value = this.evaluate(stmt.expression);
         if (this.inREPLMode) {
-            System.out.println(stringify(value));
+            System.out.println(stringify(value, true));
         }
-        return null;
-    }
-
-    @Override
-    public Void visitPrintStatement(Statement.PrintStatement stmt) {
-        final Object value = this.evaluate(stmt.expression);
-        System.out.println(stringify(value));
         return null;
     }
 
@@ -496,7 +499,7 @@ public class Interpretter implements Expression.Visitor<Object>, Statement.Visit
             do {
                 this.execute(loop.backwardBody);
                 lastConditionEvaluation = !this.hasBlockJumpedOut()
-                        && (loop.indetifiedBackwardStep == null || this.execute(loop.indetifiedBackwardStep, true))
+                        && (loop.identifiedBackwardStep == null || this.execute(loop.identifiedBackwardStep, true))
                         && !this.toBoolean(loop.condition); // loop condition can not be null, because the backward only
                                                            // happens when loop condition is false!
             } while (lastConditionEvaluation);

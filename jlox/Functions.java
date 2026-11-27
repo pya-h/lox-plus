@@ -10,7 +10,7 @@ public class Functions {
                 }
 
                 @Override
-                public Object call(Interpretter interpretter, Object[] arguments) {
+                public Object call(Interpreter interpreter, Object[] arguments) {
                     return (long) System.currentTimeMillis();
                 }
 
@@ -29,9 +29,9 @@ public class Functions {
                 }
 
                 @Override
-                public Object call(Interpretter interpretter, Object[] arguments) {
+                public Object call(Interpreter interpreter, Object[] arguments) {
                     for(final Object arg: arguments) {
-                        System.out.print(Interpretter.stringify(arg));
+                        System.out.print(Interpreter.stringify(arg));
                     }
                     System.out.println();
                     return null;
@@ -52,8 +52,8 @@ public class Functions {
                 }
 
                 @Override
-                public Object call(Interpretter interpretter, Object[] arguments) {
-                    System.exit((int)arguments[0]);
+                public Object call(Interpreter interpreter, Object[] arguments) {
+                    System.exit(((Double) arguments[0]).intValue());
                     return null;
                 }
 
@@ -67,7 +67,7 @@ public class Functions {
         public static void register(Context global) {
             global.define("clock", clock());
             global.define("print", print());
-            global.define("null", exit());
+            global.define("exit", exit());
         }
     }
 }

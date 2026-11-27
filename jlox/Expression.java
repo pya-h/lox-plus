@@ -66,7 +66,7 @@ public abstract class Expression {
 
         @Override
         public Token getIdentifier() {
-            inside.getIdentifier();
+            return inside.getIdentifier();
         }
     }
 
@@ -213,7 +213,7 @@ public abstract class Expression {
         final Expression callee;
         final Expression[] arguments;
 
-        public ProcedureCall(Token identifier, Expression callee, Expression[] arguments) {
+        public ProcedureCall(Expression callee, Expression[] arguments) {
             this.callee = callee;
             this.arguments = arguments;
         }

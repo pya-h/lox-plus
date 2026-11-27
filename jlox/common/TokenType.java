@@ -49,7 +49,6 @@ public enum TokenType {
     NIL,
     OR,
     XOR,
-    PRINT,
     RETURN,
     PARENT,
     THIS,

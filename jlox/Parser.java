@@ -64,10 +64,6 @@ public class Parser {
         return new Statement.VariableStatement(variableName, this.extractSingleStatementExpression());
     }
 
-    private Statement printStatement() {
-        return new Statement.PrintStatement(this.extractSingleStatementExpression());
-    }
-
     private Statement ifStatement() {
         return new Statement.IfStatement(this.expression(), this.statement(),
                 this.matches(ELSE) ? this.statement() : null);
@@ -142,9 +138,6 @@ public class Parser {
     }
 
     private Statement statement() {
-        if (this.matches(PRINT)) {
-            return printStatement();
-        }
         if (this.matches(IF)) {
             return ifStatement();
         }
@@ -373,7 +366,6 @@ public class Parser {
                 case FOR:
                 case LOOP:
                 case LX:
-                case PRINT:
                 case RETURN:
                 case FX:
                 case EOF:

@@ -3,7 +3,7 @@ package jlox;
 public interface Procedure {
     public int arity();
 
-    public Object call(Interpretter interpretter, Object[] arguments);
+    public Object call(Interpreter interpreter, Object[] arguments);
 
     public String toString();
 
