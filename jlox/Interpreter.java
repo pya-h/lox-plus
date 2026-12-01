@@ -18,10 +18,6 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
         NativeFunctions.register(this.globalContext);
     }
 
-    public Context getCurrentScopeContext() {
-        return this.currentScopeContext;
-    }
-
     public void setREPLMode(boolean value) {
         this.inREPLMode = value;
     }
@@ -510,14 +506,18 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
             } while (lastConditionEvaluation);
         }
 
-        // FIX: The for loop jump next (continue) causes infinite loop; It has something
-        // to do with increment step not running due to this.jumps being empty;
         return null;
     }
 
     @Override
     public Void visitFunctionDeclarationStatement(Statement.FunctionDeclarationStatement statement) {
-        this.currentScopeContext.define(statement.name, new Function(statement));
+        this.currentScopeContext.define(statement.name, new Function(statement, this.currentScopeContext));
+        return null;
+    }
+
+    @Override
+    public Void visitReturnStatement(Statement.ReturnStatement statement) {
+        ThrowValue.next(this.evaluate(statement.expression));
         return null;
     }
 }

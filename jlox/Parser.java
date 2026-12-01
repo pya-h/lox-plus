@@ -26,6 +26,13 @@ public class Parser {
         return null;
     }
 
+    private Token previousToken() {
+        if(this.position == 0) {
+            return null;
+        }
+        return this.tokens.get(this.position - 1);
+    }
+
     private Token takeItAndGo() {
         Token token = this.currentToken();
         this.position++;
@@ -149,6 +156,10 @@ public class Parser {
         return new Statement.FunctionDeclarationStatement(procName, params, this.nextBlock());
     }
 
+    private Statement returnStatement() {
+        return new Statement.ReturnStatement(this.previousToken(), this.extractSingleStatementExpression());
+    }
+
     private Statement declerationOrStatement() {
         try {
 
@@ -180,6 +191,9 @@ public class Parser {
         }
         if(this.matches(FX)) {
             return this.nextProcedure(Procedure.Kinds.FUNCTION);
+        }
+        if(this.matches(RETURN)) {
+            return this.returnStatement();
         }
         return expressionStatement();
     }

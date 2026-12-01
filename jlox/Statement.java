@@ -17,6 +17,8 @@ public abstract class Statement {
 		T visitLoopStatement(LoopStatement loop);
 
 		T visitFunctionDeclarationStatement(FunctionDeclarationStatement statement);
+
+		T visitReturnStatement(ReturnStatement statement);
 	}
 
 	public static class VariableStatement extends Statement {
@@ -153,5 +155,21 @@ public abstract class Statement {
 			return visitor.visitFunctionDeclarationStatement(this);
 		}
 	}
+
+	public static class ReturnStatement extends Statement {
+		Token keyword;
+		Expression expression;
+
+		public ReturnStatement(Token keyword, Expression expression) {
+			this.keyword = keyword;
+			this.expression = expression;
+		}
+
+		@Override
+		<T> T accept(Visitor<T> visitor) {
+			return visitor.visitReturnStatement(this);
+		}
+	}
+
 	abstract <T> T accept(Visitor<T> visitor);
 }
