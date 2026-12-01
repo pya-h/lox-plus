@@ -249,13 +249,13 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
         return this.currentScopeContext.get(expression.name);
     }
 
-    private static String concaterateToStringOrNumber(
+    private static String concatenateToStringOrNumber(
             final Token operation,
             final String str,
             Object other,
             boolean reversed) {
         if (other == null) {
-            throw new RuntimeError(operation, "Invalid concaterating of a String && Nothing!");
+            throw new RuntimeError(operation, "Invalid concatenating of a String && Nothing!");
         }
         if (reversed) {
             return (other instanceof Double ? numericObjectToString(other) : other.toString()) + str;
@@ -271,10 +271,10 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
                 final Object left = this.evaluate(expression.left),
                         right = this.evaluate(expression.right);
                 if (left instanceof String) {
-                    return concaterateToStringOrNumber(expression.operator, (String) left, right, false);
+                    return concatenateToStringOrNumber(expression.operator, (String) left, right, false);
                 }
                 if (right instanceof String) {
-                    return concaterateToStringOrNumber(expression.operator, (String) right, left, true);
+                    return concatenateToStringOrNumber(expression.operator, (String) right, left, true);
                 }
                 this.checkOperandsAreNumeric(
                         expression.operator,
@@ -291,7 +291,7 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
                 }
                 this.checkOperandsAreNumeric(
                         expression.operator,
-                        "Substraction requires that operands be both Numeric or String!",
+                        "Subtraction requires that operands be both Numeric or String!",
                         left,
                         right);
                 return (double) left - (double) right;
@@ -391,7 +391,7 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
     @Override
     public Object visitTernaryExpression(Expression.Ternary expression) {
         if (expression.firstOperator.type == QUESTION) {
-            // NOTE: This may change in future ...
+            // NOTE: This may change in the future ...
             if (expression.secondOperator == null || expression.secondOperator.type != BANG) {
                 throw new RuntimeError(expression.firstOperator, "Invalid ternary expression!");
             }
@@ -487,7 +487,7 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
 
     @Override
     public Void visitLoopStatement(Statement.LoopStatement loop) {
-        Boolean lastConditionEvaluation = (loop.condition == null || this.toBoolean(loop.condition));
+        boolean lastConditionEvaluation = (loop.condition == null || this.toBoolean(loop.condition));
         if (lastConditionEvaluation) {
             while (lastConditionEvaluation) {
                 this.execute(loop.body);
@@ -507,6 +507,11 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
 
         // FIX: The for loop jump next (continue) causes infinite loop; It has something
         // to do with increment step not running due to this.jumps being empty;
+        return null;
+    }
+
+    @Override
+    public Void visitFunctionDeclarationStatement(Statement.FunctionDeclarationStatement statement) {
         return null;
     }
 }

@@ -15,6 +15,8 @@ public abstract class Statement {
 		T visitIfStatement(IfStatement statement);
 
 		T visitLoopStatement(LoopStatement loop);
+
+		T visitFunctionDeclarationStatement(FunctionDeclarationStatement statement);
 	}
 
 	public static class VariableStatement extends Statement {
@@ -135,5 +137,21 @@ public abstract class Statement {
 		}
 	}
 
+	public static class FunctionDeclarationStatement extends Statement {
+		public Token name;
+		public List<Token> arguments;
+		public Statement.BlockStatement body;
+
+		public FunctionDeclarationStatement(Token name, List<Token> arguments, Statement.BlockStatement body) {
+			this.name = name;
+			this.arguments = arguments;
+			this.body = body;
+		}
+
+		@Override
+		<T> T accept(Visitor<T> visitor) {
+			return visitor.visitFunctionDeclarationStatement(this);
+		}
+	}
 	abstract <T> T accept(Visitor<T> visitor);
 }
