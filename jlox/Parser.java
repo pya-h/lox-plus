@@ -125,14 +125,13 @@ public class Parser {
     }
 
     private Statement.FunctionDeclarationStatement nextProcedure(Procedure.Kinds kind) {
-        this.expect(IDENTIFIER, "Missing " + kind + " name: You must specify the to-be-defined" + kind + " name!");
-        Token procName = this.currentToken();
+        Token procName = this.expect(IDENTIFIER, "Missing " + kind + " name: You must specify the to-be-defined" + kind + " name!");
         this.expect(LEFT_PAREN, "Missing " + kind + " parameters: Syntax: fx name(parameters) { ... } !");
         List<Token> params = new ArrayList<>();
         Token paramPassingTheLimit = null;
         if(!this.matches(RIGHT_PAREN)) {
             do {
-                final Token curr = this.currentToken();
+                final Token curr = this.expect(IDENTIFIER, "Invalid parameter name in " + kind + " definition!");
                 if(params.size() == Constants.MAX_PARAM_COUNT) {
                     paramPassingTheLimit = curr;
                 }

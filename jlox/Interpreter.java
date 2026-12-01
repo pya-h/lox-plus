@@ -17,6 +17,11 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
     public Interpreter() {
         NativeFunctions.register(this.globalContext);
     }
+
+    public Context getCurrentScopeContext() {
+        return this.currentScopeContext;
+    }
+
     public void setREPLMode(boolean value) {
         this.inREPLMode = value;
     }
@@ -455,7 +460,7 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
     @Override
     public Void visitExpressionStatement(Statement.ExpressionStatement stmt) {
         final Object value = this.evaluate(stmt.expression);
-        if (this.inREPLMode) {
+        if (this.inREPLMode && value != null) { // TODO: Could this be improved? First a logical rule should be defined...
             System.out.println(stringify(value, true));
         }
         return null;
@@ -512,6 +517,7 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
 
     @Override
     public Void visitFunctionDeclarationStatement(Statement.FunctionDeclarationStatement statement) {
+        this.currentScopeContext.define(statement.name, new Function(statement));
         return null;
     }
 }
