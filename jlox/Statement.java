@@ -139,12 +139,12 @@ public abstract class Statement {
 
 	public static class FunctionDeclarationStatement extends Statement {
 		public Token name;
-		public List<Token> arguments;
+		public List<Token> parameters;
 		public Statement.BlockStatement body;
 
 		public FunctionDeclarationStatement(Token name, List<Token> arguments, Statement.BlockStatement body) {
 			this.name = name;
-			this.arguments = arguments;
+			this.parameters = arguments;
 			this.body = body;
 		}
 

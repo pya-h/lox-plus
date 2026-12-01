@@ -87,7 +87,7 @@ public class Parser {
     }
 
     private Statement forStatement() {
-        // Done by Desugering
+        // Done by Desugaring
         final Statement initializer = this.matches(SEMICOLON) ? null
                 : this.matches(LX) ? this.variableDefinitionStatement() : this.expressionStatement();
         final Expression conditionExp = this.checkTokenIsNot(SEMICOLON) ? this.expression() : null;
@@ -124,6 +124,32 @@ public class Parser {
         return new Statement.BlockStatement(stmts);
     }
 
+    private Statement.FunctionDeclarationStatement nextProcedure(Procedure.Kinds kind) {
+        this.expect(IDENTIFIER, "Missing " + kind + " name: You must specify the to-be-defined" + kind + " name!");
+        Token procName = this.currentToken();
+        this.expect(LEFT_PAREN, "Missing " + kind + " parameters: Syntax: fx name(parameters) { ... } !");
+        List<Token> params = new ArrayList<>();
+        Token paramPassingTheLimit = null;
+        if(!this.matches(RIGHT_PAREN)) {
+            do {
+                final Token curr = this.currentToken();
+                if(params.size() == Constants.MAX_PARAM_COUNT) {
+                    paramPassingTheLimit = curr;
+                }
+                params.add(curr);
+            } while(this.matches(COMMA));
+            if(paramPassingTheLimit != null) {
+                this.error(
+                    paramPassingTheLimit,
+                        "Functions can not have more than " + Constants.MAX_PARAM_COUNT + " parameter!"); // Not thrown by intention
+            }
+            this.expect(RIGHT_PAREN, "Missing ')' after " + kind + " parameters declaration: Syntax: fx name(parameters) { ... } !");
+        }
+
+        this.expect(LEFT_BRACE, kind + " declaration can end without the body: Syntax: fx name(parameters) { ... } !");
+        return new Statement.FunctionDeclarationStatement(procName, params, this.nextBlock());
+    }
+
     private Statement declerationOrStatement() {
         try {
 
@@ -152,6 +178,9 @@ public class Parser {
         }
         if (this.matches(LEFT_BRACE)) {
             return this.nextBlock();
+        }
+        if(this.matches(FX)) {
+            return this.nextProcedure(Procedure.Kinds.FUNCTION);
         }
         return expressionStatement();
     }
@@ -290,15 +319,15 @@ public class Parser {
         }
         Token argumentPassingTheLimit = null;
         do {
-            if (args.size() == Constants.MAX_PARAM_COUNT) {
-                argumentPassingTheLimit = this.currentToken();
-            }
             args.add(this.expression());
+            if (args.size() == Constants.MAX_PARAM_COUNT) {
+                argumentPassingTheLimit = args.get(args.size() - 1).getIdentifier();
+            }
         } while (this.matches(COMMA));
         if (argumentPassingTheLimit != null) {
             this.error(
                     argumentPassingTheLimit,
-                    "Functions can not have more than " + Constants.MAX_PARAM_COUNT + " parameter!");
+                    "Functions can not have more than " + Constants.MAX_PARAM_COUNT + " parameter!"); // Not thrown by intention
         }
         this.expect(RIGHT_PAREN, "Function call should end with a closing parentheses!");
         return args.toArray(new Expression[0]);

@@ -6,11 +6,11 @@ import java.util.List;
 
 public class Function implements jlox.Procedure {
     public Token name;
-    public List<Token> arguments;
+    public List<Token> parameters;
 
     @Override
     public int arity() {
-        return this.arguments.size(); // TODO: handle infinite arguments case
+        return this.parameters.size(); // TODO: handle infinite arguments case
     }
 
     @Override
