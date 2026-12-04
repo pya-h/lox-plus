@@ -131,8 +131,7 @@ public class Parser {
         return new Statement.BlockStatement(stmts);
     }
 
-    private Statement.FunctionDeclarationStatement nextProcedure(Procedure.Kinds kind) {
-        Token procName = this.expect(IDENTIFIER, "Missing " + kind + " name: You must specify the to-be-defined" + kind + " name!");
+    private List<Token> procedureDeclaration(Procedure.Kinds kind) {
         this.expect(LEFT_PAREN, "Missing " + kind + " parameters: Syntax: fx name(parameters) { ... } !");
         List<Token> params = new ArrayList<>();
         Token paramPassingTheLimit = null;
@@ -146,14 +145,25 @@ public class Parser {
             } while(this.matches(COMMA));
             if(paramPassingTheLimit != null) {
                 this.error(
-                    paramPassingTheLimit,
+                        paramPassingTheLimit,
                         "Functions can not have more than " + Constants.MAX_PARAM_COUNT + " parameter!"); // Not thrown by intention
             }
             this.expect(RIGHT_PAREN, "Missing ')' after " + kind + " parameters declaration: Syntax: fx name(parameters) { ... } !");
         }
 
         this.expect(LEFT_BRACE, kind + " declaration can end without the body: Syntax: fx name(parameters) { ... } !");
-        return new Statement.FunctionDeclarationStatement(procName, params, this.nextBlock());
+        return params;
+    }
+
+    private Statement.FunctionDeclarationStatement nextNamedProcedure(Procedure.Kinds kind) {
+        Token procName = this.expect(IDENTIFIER, "Missing " + kind + " name: You must specify the to-be-defined" + kind + " name!");
+        return new Statement.FunctionDeclarationStatement(procName, this.procedureDeclaration(kind), this.nextBlock());
+    }
+
+    private Statement.ExpressionStatement nextAnonymousProcedure(Procedure.Kinds kind) {
+        final Token procIdentifier = this.previousToken(); // The `fx` declaration keyword is considered the identifier.
+        // TODO: Define Procedure declare expression type. Patterns may need a little re-organizations.
+        return Statement.ExpressionStatement.createProcedureDelarationExp(procIdentifier, this.procedureDeclaration(kind), this.nextBlock());
     }
 
     private Statement returnStatement() {
@@ -162,7 +172,6 @@ public class Parser {
 
     private Statement declerationOrStatement() {
         try {
-
             if (this.matches(LX)) {
                 return this.variableDefinitionStatement();
             }
@@ -190,7 +199,8 @@ public class Parser {
             return this.nextBlock();
         }
         if(this.matches(FX)) {
-            return this.nextProcedure(Procedure.Kinds.FUNCTION);
+            // TODO: check next Token is open paren or not; if not its a named proc; if yes, its an anonymous one.
+            return this.nextNamedProcedure(Procedure.Kinds.FUNCTION);
         }
         if(this.matches(RETURN)) {
             return this.returnStatement();
