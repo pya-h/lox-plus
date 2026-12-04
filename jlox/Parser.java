@@ -131,8 +131,15 @@ public class Parser {
         return new Statement.BlockStatement(stmts);
     }
 
-    private List<Token> procedureDeclaration(Procedure.Kinds kind) {
-        this.expect(LEFT_PAREN, "Missing " + kind + " parameters: Syntax: fx [name](parameters) { ... } !");
+    private List<Token> procedureDeclaration(Procedure.Kinds kind, boolean isInsideStatement) {
+        if(isInsideStatement) {
+            this.expect(LEFT_PAREN, "Missing " + kind + " parameters: Syntax: fx [name](parameters) { ... } !");
+        } else {
+            this.expect(
+                LEFT_BRACE, "Missing " + kind + " parameters: Syntax: fx(parameters) { ... } !",
+                IDENTIFIER, "Can not define a Named " + kind + " inside expressions!"
+            );
+        }
         List<Token> params = new ArrayList<>();
         Token paramPassingTheLimit = null;
         if(!this.matches(RIGHT_PAREN)) {
@@ -150,19 +157,25 @@ public class Parser {
             }
             this.expect(RIGHT_PAREN, "Missing ')' after " + kind + " parameters declaration: Syntax: fx name(parameters) { ... } !");
         }
-
+        // The next expect is because, always right after this parsing params, there comes procedure body parsing.
         this.expect(LEFT_BRACE, kind + " declaration can end without the body: Syntax: fx name(parameters) { ... } !");
         return params;
     }
 
     private Statement.FunctionDeclarationStatement nextNamedProcedure(Procedure.Kinds kind) {
-        Token procName = this.expect(IDENTIFIER, "Missing " + kind + " name: You must specify a standard name for named " + kind + "s!");
-        return new Statement.FunctionDeclarationStatement(procName, this.procedureDeclaration(kind), this.nextBlock());
+        Token procName = this.expect(
+            IDENTIFIER, "Missing " + kind + " name: You must specify a standard name for named " + kind + "s!"
+        );
+        return new Statement.FunctionDeclarationStatement(
+            procName, this.procedureDeclaration(kind, true), this.nextBlock()
+        );
     }
 
     private Expression.AnonymousProcedureDeclaration nextAnonymousProcedure(Procedure.Kinds kind) {
         final Token procIdentifier = this.previousToken(); // The `fx` declaration keyword is considered the identifier.
-        return new Expression.AnonymousProcedureDeclaration(procIdentifier, this.procedureDeclaration(kind), this.nextBlock());
+        return new Expression.AnonymousProcedureDeclaration(
+            procIdentifier, this.procedureDeclaration(kind, false), this.nextBlock()
+        );
     }
 
     private Statement returnStatement() {
@@ -199,9 +212,12 @@ public class Parser {
         }
         if(this.matches(FX)) {
             final Token next = this.currentToken();
-            return next != null && next.type != LEFT_PAREN
-                    ? this.nextNamedProcedure(Procedure.Kinds.FUNCTION)
-                    : new Statement.ExpressionStatement(this.nextAnonymousProcedure(Procedure.Kinds.FUNCTION));
+            if(next != null && next.type != LEFT_PAREN) {
+                return this.nextNamedProcedure(Procedure.Kinds.FUNCTION);
+            }
+            final Expression anonymousDeclaration = this.function(this.nextAnonymousProcedure(Procedure.Kinds.FUNCTION));
+            this.expect(SEMICOLON, "Missing semicolon!");
+            return new Statement.ExpressionStatement(anonymousDeclaration);
         }
         if(this.matches(RETURN)) {
             return this.returnStatement();
@@ -358,12 +374,14 @@ public class Parser {
     }
 
     private Expression function() {
-        final Expression calleeOrPrimary = this.primary();
+        return this.function(this.primary());
+    }
 
+    private Expression function(Expression callee) {
         if (this.matches(LEFT_PAREN)) {
-            return new Expression.ProcedureCall(calleeOrPrimary, this.parseCallArguments());
+            return new Expression.ProcedureCall(callee, this.parseCallArguments());
         }
-        return calleeOrPrimary;
+        return callee;
     }
 
     private Token expect(TokenType expectedType, final String otherwiseError) {
@@ -373,6 +391,21 @@ public class Parser {
             return tk;
         }
         throw error(tk, otherwiseError);
+    }
+
+    private Token expect(TokenType expectedType, final String generalError, TokenType secondExpectation, final String sndExpectationError) {
+        Token tk = this.currentToken();
+        if(tk == null || tk.type == EOF) {
+            throw error(tk, generalError);
+        }
+        if (tk.type == expectedType) {
+            this.position++;
+            return tk;
+        }
+        if(tk.type == secondExpectation) {
+            throw error(tk, sndExpectationError);
+        }
+        throw error(tk, generalError);
     }
 
     @SuppressWarnings("incomplete-switch")
