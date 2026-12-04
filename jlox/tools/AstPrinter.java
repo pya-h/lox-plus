@@ -72,4 +72,9 @@ public class AstPrinter implements Expression.Visitor<String> {
     public String visitProcedureCallExpression(Expression.ProcedureCall expression) {
         return "";
     }
+
+    @Override
+    public String visitAnonymousProcedureDeclaration(Expression.AnonymousProcedureDeclaration expression) {
+        return "";
+    }
 }

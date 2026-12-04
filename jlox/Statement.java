@@ -43,6 +43,12 @@ public abstract class Statement {
 			this.expression = expression;
 		}
 
+		public static Statement.ExpressionStatement newAnonymousProcedureDeclaration(
+			Token identifier, List<Token> parameters, Statement.BlockStatement body
+		) {
+			return new Statement.ExpressionStatement(new Expression.AnonymousProcedureDeclaration(identifier, parameters, body));
+		}
+
 		@Override
 		<T> T accept(Visitor<T> visitor) {
 			return visitor.visitExpressionStatement(this);

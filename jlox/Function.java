@@ -44,15 +44,15 @@ public class Function implements jlox.Procedure {
 
     @Override
     public String toString() {
-        StringBuilder definition = new StringBuilder("\"<function> \" + this.name + \"(");
+        StringBuilder definition = new StringBuilder("<function> " + this.definition.name.lexeme + "(");
         if(!this.definition.parameters.isEmpty()) {
             definition.append(this.definition.parameters.get(0).lexeme);
-            for(final Token param: this.definition.parameters) {
+            for(int i = 1; i < this.arity(); i++) {
                 definition.append(", ");
-                definition.append(param.lexeme);
+                definition.append(this.definition.parameters.get(i).lexeme);
             }
         }
-        definition.append(")\";");
+        definition.append(");");
         return definition.toString();
     }
 }

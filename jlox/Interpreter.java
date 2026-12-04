@@ -454,6 +454,14 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
     }
 
     @Override
+    public Function visitAnonymousProcedureDeclaration(Expression.AnonymousProcedureDeclaration expression) {
+        final Token tempProcedureName = new Token(IDENTIFIER, "___temp_anonymous__", null, expression.getIdentifier().line);
+        final Function proc = new Function(expression.getIdentifier(), expression.parameters, expression.body, this.currentScopeContext);
+        this.currentScopeContext.define(tempProcedureName, proc);
+        return proc;
+    }
+
+    @Override
     public Void visitExpressionStatement(Statement.ExpressionStatement stmt) {
         final Object value = this.evaluate(stmt.expression);
         if (this.inREPLMode && value != null) { // TODO: Could this be improved? First a logical rule should be defined...

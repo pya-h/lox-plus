@@ -132,7 +132,7 @@ public class Parser {
     }
 
     private List<Token> procedureDeclaration(Procedure.Kinds kind) {
-        this.expect(LEFT_PAREN, "Missing " + kind + " parameters: Syntax: fx name(parameters) { ... } !");
+        this.expect(LEFT_PAREN, "Missing " + kind + " parameters: Syntax: fx [name](parameters) { ... } !");
         List<Token> params = new ArrayList<>();
         Token paramPassingTheLimit = null;
         if(!this.matches(RIGHT_PAREN)) {
@@ -156,14 +156,13 @@ public class Parser {
     }
 
     private Statement.FunctionDeclarationStatement nextNamedProcedure(Procedure.Kinds kind) {
-        Token procName = this.expect(IDENTIFIER, "Missing " + kind + " name: You must specify the to-be-defined" + kind + " name!");
+        Token procName = this.expect(IDENTIFIER, "Missing " + kind + " name: You must specify a standard name for named " + kind + "s!");
         return new Statement.FunctionDeclarationStatement(procName, this.procedureDeclaration(kind), this.nextBlock());
     }
 
-    private Statement.ExpressionStatement nextAnonymousProcedure(Procedure.Kinds kind) {
+    private Expression.AnonymousProcedureDeclaration nextAnonymousProcedure(Procedure.Kinds kind) {
         final Token procIdentifier = this.previousToken(); // The `fx` declaration keyword is considered the identifier.
-        // TODO: Define Procedure declare expression type. Patterns may need a little re-organizations.
-        return Statement.ExpressionStatement.createProcedureDelarationExp(procIdentifier, this.procedureDeclaration(kind), this.nextBlock());
+        return new Expression.AnonymousProcedureDeclaration(procIdentifier, this.procedureDeclaration(kind), this.nextBlock());
     }
 
     private Statement returnStatement() {
@@ -199,8 +198,10 @@ public class Parser {
             return this.nextBlock();
         }
         if(this.matches(FX)) {
-            // TODO: check next Token is open paren or not; if not its a named proc; if yes, its an anonymous one.
-            return this.nextNamedProcedure(Procedure.Kinds.FUNCTION);
+            final Token next = this.currentToken();
+            return next != null && next.type != LEFT_PAREN
+                    ? this.nextNamedProcedure(Procedure.Kinds.FUNCTION)
+                    : new Statement.ExpressionStatement(this.nextAnonymousProcedure(Procedure.Kinds.FUNCTION));
         }
         if(this.matches(RETURN)) {
             return this.returnStatement();
@@ -292,7 +293,7 @@ public class Parser {
     private Expression parseBinaryExpression(Supplier<Expression> fnOperandParser, TokenType... acceptedOperators) {
         Expression left = fnOperandParser.get();
 
-        while (matches(acceptedOperators)) {
+        while (this.matches(acceptedOperators)) {
             Token operator = tokens.get(this.position - 1);
             Expression right = this.getRightHandOperandChecked(operator, fnOperandParser);
             left = new Expression.Binary(left, operator, right);
@@ -394,6 +395,8 @@ public class Parser {
                     this.expect(RIGHT_PAREN, "Unclosed parenthesis detected!");
                     return new Expression.Grouping(inside);
                 }
+                case FX:
+                    return this.nextAnonymousProcedure(Procedure.Kinds.FUNCTION);
                 case IDENTIFIER:
                     return new Expression.Variable(token);
             }

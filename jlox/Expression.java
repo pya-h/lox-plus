@@ -1,6 +1,8 @@
 package jlox;
 import jlox.common.Token;
 
+import java.util.List;
+
 public abstract class Expression {
 
     public interface Visitor<T> {
@@ -21,6 +23,8 @@ public abstract class Expression {
         T visitAssignmentExpression(Assignment expression);
 
         T visitProcedureCallExpression(ProcedureCall expression);
+
+        T visitAnonymousProcedureDeclaration(AnonymousProcedureDeclaration expression);
     }
 
     public static class Literal extends Expression {
@@ -226,6 +230,27 @@ public abstract class Expression {
         @Override
         public Token getIdentifier() {
             return this.callee.getIdentifier();
+        }
+    }
+
+    public static class AnonymousProcedureDeclaration extends Expression {
+        final Token declarationIdentifier;
+        final List<Token> parameters;
+        final Statement.BlockStatement body;
+        public AnonymousProcedureDeclaration(Token identifier, List<Token> parameters, Statement.BlockStatement body) {
+            this.declarationIdentifier = identifier;
+            this.parameters = parameters;
+            this.body = body;
+        }
+
+        @Override
+        public Token getIdentifier() {
+            return this.declarationIdentifier;
+        }
+
+        @Override
+        public <T> T accept(Visitor<T> visitor) {
+            return visitor.visitAnonymousProcedureDeclaration(this);
         }
     }
     public abstract <T> T accept(Visitor<T> visitor);
